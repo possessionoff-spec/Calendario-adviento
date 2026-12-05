@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>24 noches de magia · Calendario de Adviento</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --red: #d93829;
+      --red-dark: #b0281c;
+      --green: #1b5e4b;
+      --green-dark: #124234;
+      --cream: #fdfbf7;
+      --paper: #f6efe2;
+      --gold: #e6a832;
+      --gold-light: #f9d982;
+      --ink: #1e2e29;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: #efe7d8;
+      background-image:
+        radial-gradient(#d9382918 1.5px, transparent 1.5px),
+        radial-gradient(#1b5e4b18 1.5px, #efe7d8 1.5px);
+      background-size: 34px 34px;
+      background-position: 0 0, 17px 17px;
+      color: var(--ink);
+      font-family: 'DM Sans', sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 16px 12px 40px;
+      overflow-x: hidden;
+    }
+
+    .postcard-sheet {
+      width: min(700px, 100%);
+      background-color: var(--cream);
+      background-image: radial-gradient(rgba(217, 56, 41, 0.03) 1px, transparent 0);
+      background-size: 16px 16px;
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(30, 46, 41, 0.14), 0 3px 10px rgba(0, 0, 0, 0.06);
+      border: 1px solid #e3d8c4;
+      position: relative;
+      overflow: hidden;
+      padding: 0 14px 30px;
+    }
+
+    @media (min-width: 520px) {
+      .postcard-sheet {
+        padding: 0 32px 38px;
+      }
+    }
+
+    .font-serif-retro {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    .music-stamp-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: #ffffff;
+      color: var(--red);
+      border: 2px dashed var(--red);
+      border-radius: 10px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      box-shadow: 0 4px 12px rgba(217, 56, 41, 0.14);
+      cursor: pointer;
+      transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .music-stamp-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(217, 56, 41, 0.22);
+    }
+
+    .music-stamp-btn.playing {
+      background-color: var(--green);
+      color: var(--cream);
+      border: 2px dashed var(--gold-light);
+      box-shadow: 0 6px 16px rgba(27, 94, 75, 0.28);
+    }
+
+    .sound-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+
+    .sound-bars span {
+      width: 2.5px;
+      height: 4px;
+      background-color: currentColor;
+      border-radius: 2px;
+      transition: height 0.2s ease;
+    }
+
+    .music-stamp-btn.playing .sound-bars span:nth-child(1) {
+      animation: eqBar 0.7s infinite ease-in-out;
+    }
+    .music-stamp-btn.playing .sound-bars span:nth-child(2) {
+      animation: eqBar 0.5s infinite ease-in-out 0.15s;
+    }
+    .music-stamp-btn.playing .sound-bars span:nth-child(3) {
+      animation: eqBar 0.8s infinite ease-in-out 0.3s;
+    }
+
+    @keyframes eqBar {
+      0%, 100% { height: 4px; }
+      50% { height: 12px; }
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-auto-rows: minmax(86px, auto);
+      grid-auto-flow: dense;
+      gap: 9px;
+    }
+
+    @media (min-width: 520px) {
+      .calendar-grid {
+        grid-auto-rows: minmax(112px, auto);
+        gap: 14px;
+      }
+    }
+
+    .stamp-door {
+      position: relative;
+      min-height: 86px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 5px 6px;
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.24s ease;
+      user-select: none;
+      overflow: hidden;
+      -webkit-mask-image:
+        radial-gradient(circle at 0 25%, transparent 3px, black 3.5px),
+        radial-gradient(circle at 0 50%, transparent 3px, black 3.5px),
+        radial-gradient(circle at 0 75%, transparent 3px, black 3.5px),
+        radial-gradient(circle at 100% 25%, transparent 3px, black 3.5px),
+        radial-gradient(circle at 100% 50%, transparent 3px, black 3.5px),
+        radial-gradient(circle at 100% 75%, transparent 3px, black 3.5px);
+      mask-image:
+        radial-gradient(circle at 0 25%, transparent 3px, black 3.5px),
+        radial-gradient(circle at 0 50%, transparent 3px, black 3.5px),
+        radial-gradient(circle at 0 75%, transparent 3px, black 3.5px),
+        radial-gradient(circle at 100% 25%, transparent 3px, black 3.5px),
+        radial-gradient(circle at 100% 50%, transparent 3px, black 3.5px),
+        radial-gradient(circle at 100% 75%, transparent 3px, black 3.5px);
+      -webkit-mask-composite: source-in;
+      mask-composite: intersect;
+    }
+
+    .stamp-wide {
+      grid-column: span 2;
+    }
+
+    .stamp-tall {
+      grid-row: span 2;
+    }
+
+    .stamp-big {
+      grid-column: span 2;
+      grid-row: span 2;
+    }
+
+    .stamp-wide .illustration-wrap {
+      width: 44%;
+      height: 66%;
+    }
+
+    .stamp-tall .illustration-wrap {
+      width: 72%;
+      height: 54%;
+    }
+
+    .stamp-big .illustration-wrap {
+      width: 56%;
+      height: 58%;
+    }
+
+    .stamp-big .day-badge {
+      font-size: clamp(18px, 4.2vw, 26px);
+    }
+
+    .stamp-door::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 5px;
+      pointer-events: none;
+    }
+
+    .stamp-door:hover {
+      transform: translateY(-4px) scale(1.025);
+      z-index: 3;
+    }
+
+    .stamp-door:active {
+      transform: scale(0.96);
+    }
+
+    .variant-red {
+      background: linear-gradient(155deg, #e04233 0%, #c83022 100%);
+      color: var(--cream);
+      border: 2px solid var(--red);
+      box-shadow: 0 5px 12px rgba(217, 56, 41, 0.24);
+    }
+    .variant-red::before { border: 1.5px dashed rgba(253, 251, 247, 0.62); }
+    .variant-red .day-badge { color: #ffffff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); }
+    .variant-red .open-label { color: var(--gold-light); }
+
+    .variant-green {
+      background: linear-gradient(155deg, #216e58 0%, #164f3e 100%);
+      color: var(--cream);
+      border: 2px solid var(--green);
+      box-shadow: 0 5px 12px rgba(27, 94, 75, 0.24);
+    }
+    .variant-green::before { border: 1.5px dashed rgba(253, 251, 247, 0.62); }
+    .variant-green .day-badge { color: #ffffff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); }
+    .variant-green .open-label { color: var(--gold-light); }
+
+    .variant-white {
+      background: linear-gradient(155deg, #ffffff 0%, #f8f2e7 100%);
+      color: var(--ink);
+      border: 2px solid #e3d7c3;
+      box-shadow: 0 5px 12px rgba(30, 46, 41, 0.09);
+    }
+    .variant-white::before { border: 1.5px dashed var(--red); }
+    .variant-white.alt-border::before { border: 1.5px dashed var(--green); }
+    .variant-white .day-badge { color: var(--red); }
+    .variant-white.alt-border .day-badge { color: var(--green); }
+    .variant-white .open-label { color: var(--red); }
+    .variant-white.alt-border .open-label { color: var(--green); }
+
+    .door-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+      z-index: 2;
+    }
+
+    .day-badge {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 800;
+      font-size: clamp(13px, 3.2vw, 19px);
+      line-height: 1;
+    }
+
+    .illustration-wrap {
+      width: 64%;
+      height: 60%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 2;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.12));
+    }
+
+    .stamp-door:hover .illustration-wrap {
+      transform: scale(1.1) rotate(-3deg);
+    }
+
+    .open-label {
+      font-size: clamp(7.5px, 1.9vw, 9.5px);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      line-height: 1;
+      z-index: 2;
+    }
+
+    .stamp-door.opened {
+      opacity: 0.96;
+    }
+
+    .stamp-door.opened::after {
+      content: "✦";
+      position: absolute;
+      top: 5px;
+      right: 6px;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
+      background-color: var(--gold);
+      color: #ffffff;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.22);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 34, 29, 0.68);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+      opacity: 0;
+      transition: opacity 0.24s ease;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-postcard {
+      width: min(440px, 100%);
+      background-color: var(--cream);
+      border-radius: 16px;
+      padding: 10px;
+      box-shadow: 0 25px 65px rgba(0, 0, 0, 0.32);
+      transform: scale(0.9) translateY(14px);
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .modal-backdrop.show .modal-postcard {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-inner-border {
+      border: 2px dashed var(--red);
+      border-radius: 11px;
+      padding: 26px 22px 24px;
+      text-align: center;
+      position: relative;
+      background: radial-gradient(circle at top, #ffffff 0%, var(--cream) 100%);
+    }
+  </style>
+</head>
+<body>
+
+  <main class="postcard-sheet">
+    <div class="flex items-center justify-between pt-3 pb-2 px-1">
+      <div class="flex items-center gap-1.5 select-none" aria-hidden="true">
+        <span class="w-3.5 h-3.5 bg-[#1b5e4b] rotate-45 inline-block"></span>
+        <span class="w-2.5 h-2.5 bg-[#d93829] rotate-45 inline-block"></span>
+        <span class="w-2 h-2 rounded-full bg-[#e6a832] inline-block"></span>
+      </div>
+
+      <button
+        type="button"
+        id="musicToggle"
+        class="music-stamp-btn"
+        aria-pressed="false"
+        title="Activar o pausar melodía navideña de cajita de música">
+        <span class="sound-bars" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+        <span id="musicBtnText">Música navideña</span>
+      </button>
+
+      <div class="flex items-center gap-1.5 select-none" aria-hidden="true">
+        <span class="w-2 h-2 rounded-full bg-[#e6a832] inline-block"></span>
+        <span class="w-2.5 h-2.5 bg-[#1b5e4b] rotate-45 inline-block"></span>
+        <span class="w-3.5 h-3.5 bg-[#d93829] rotate-45 inline-block"></span>
+      </div>
+    </div>
+
+    <header class="text-center mb-6 px-2 mt-2">
+      <div class="text-lg sm:text-xl tracking-widest text-[#d93829] mb-1.5 select-none" aria-hidden="true">
+        ⛄ ✧ 🍬 ✧
+      </div>
+
+      <div class="inline-flex items-center gap-2 mb-1">
+        <span class="w-1.5 h-1.5 rotate-45 bg-[#1b5e4b]"></span>
+        <span class="text-[11px] font-bold tracking-[0.26em] uppercase text-[#1b5e4b]">
+          Calendario de Adviento
+        </span>
+        <span class="w-1.5 h-1.5 rotate-45 bg-[#1b5e4b]"></span>
+      </div>
+
+      <h1 class="font-serif-retro text-[clamp(32px,6.8vw,50px)] font-bold leading-[1.08] text-[#d93829] tracking-tight my-1">
+        24 noches de magia
+      </h1>
+
+      <p class="text-[13.5px] sm:text-[14.5px] text-[#334740] leading-relaxed max-w-md mx-auto mt-2.5">
+        Cada puerta guarda un pequeño detalle.<br>
+        Elige un día y descubre lo que tiene para ti.
+      </p>
+    </header>
+
+    <section class="calendar-grid" id="grid" aria-label="Calendario de 24 días"></section>
+
+    <div class="flex flex-wrap items-center justify-center gap-3 text-[#586e65] text-xs mt-5 mb-0 font-medium">
+      <span>Vista de prueba · Puedes abrir las 24 puertas.</span>
+      <button
+        type="button"
+        id="resetDoorsBtn"
+        class="underline hover:text-[#d93829] transition cursor-pointer">
+        Reiniciar puertas
+      </button>
+    </div>
+
+    <footer class="mt-6 pt-4 border-t border-dashed border-[#dfd3be] text-center">
+      <div class="text-[#d93829] font-serif-retro font-bold text-xs sm:text-sm tracking-[0.14em] uppercase">
+        ✦ QUE LA MAGIA TE ENCUENTRE ✦
+      </div>
+
+      <div class="flex items-center justify-between mt-4 px-1 select-none" aria-hidden="true">
+        <div class="flex items-center gap-2">
+          <span class="w-4 h-4 bg-[#d93829] rotate-45 inline-block"></span>
+          <span class="w-2.5 h-2.5 bg-[#1b5e4b] rotate-45 inline-block"></span>
+          <span class="w-2 h-2 rounded-full bg-[#e6a832] inline-block"></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-3.5 h-3.5 rounded-full border-2 border-[#d93829] flex items-center justify-center">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#d93829]"></span>
+          </span>
+          <span class="w-3.5 h-3.5 rounded-full border-2 border-[#1b5e4b] flex items-center justify-center">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#1b5e4b]"></span>
+          </span>
+          <span class="w-3.5 h-3.5 rounded-full border-2 border-[#e6a832] flex items-center justify-center">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#e6a832]"></span>
+          </span>
+          <span class="w-3.5 h-3.5 rounded-full border-2 border-[#1b5e4b] flex items-center justify-center">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#1b5e4b]"></span>
+          </span>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-postcard">
+      <div class="modal-inner-border" id="modalInner">
+        <button
+          type="button"
+          id="closeModalBtn"
+          class="absolute right-3 top-2.5 w-8 h-8 rounded-full flex items-center justify-center text-[#d93829] hover:bg-[#d93829]/10 text-2xl leading-none transition cursor-pointer"
+          aria-label="Cerrar"
+          onclick="closeModal()">
+          &times;
+        </button>
+
+        <div class="relative w-28 h-28 mx-auto mb-3 flex items-center justify-center">
+          <div id="modalIllustration" class="w-24 h-24 rounded-2xl p-2.5 flex items-center justify-center shadow-md"></div>
+          <span id="gift" class="absolute -bottom-1 -right-1 w-9 h-9 rounded-full bg-white border-2 border-[#e6a832] shadow-md flex items-center justify-center text-lg">
+            🎁
+          </span>
+        </div>
+
+        <div class="inline-block px-3.5 py-0.5 rounded-full bg-[#1b5e4b]/10 text-[#1b5e4b] text-[11px] font-bold tracking-[0.2em] uppercase" id="dayLabel">
+          DÍA 01
+        </div>
+
+        <h2 class="font-serif-retro text-2xl sm:text-[28px] font-bold text-[#d93829] mt-2.5 mb-3 leading-tight" id="modalTitle">
+          La primera luz
+        </h2>
+
+        <p class="text-[14.5px] sm:text-[15.5px] leading-relaxed text-[#253630] mb-5" id="message">
+          Todo viaje bonito comienza con una pequeña chispa.
+        </p>
+
+        <button
+          type="button"
+          onclick="closeModal()"
+          class="px-5 py-2.5 rounded-full bg-[#1b5e4b] hover:bg-[#124234] text-white text-xs font-bold tracking-wider uppercase transition shadow-sm cursor-pointer">
+          Guardar recuerdo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'adviento_24_noches_abiertas_v1';
+
+    class ChristmasMusicBox {
+      constructor() {
+        this.ctx = null;
+        this.isPlaying = false;
+        this.timer = null;
+        this.stepIndex = 0;
+
+        const N = {
+          E4: 329.63, G4: 392.00, A4: 440.00, B4: 493.88,
+          C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00,
+          REST: 0
+        };
+
+        const silentNight = [
+          [N.G4, 600], [N.A4, 220], [N.G4, 420], [N.E4, 1100],
+          [N.G4, 600], [N.A4, 220], [N.G4, 420], [N.E4, 1100],
+          [N.D5, 800], [N.D5, 400], [N.B4, 1100],
+          [N.C5, 800], [N.C5, 400], [N.G4, 1100],
+          [N.A4, 800], [N.A4, 400], [N.C5, 600], [N.B4, 220], [N.A4, 420],
+          [N.G4, 600], [N.A4, 220], [N.G4, 420], [N.E4, 1100],
+          [N.REST, 500]
+        ];
+
+        const jingleBells = [
+          [N.E5, 340], [N.E5, 340], [N.E5, 680],
+          [N.E5, 340], [N.E5, 340], [N.E5, 680],
+          [N.E5, 340], [N.G5, 340], [N.C5, 480], [N.D5, 220], [N.E5, 1100],
+          [N.F5, 340], [N.F5, 340], [N.F5, 480], [N.F5, 220],
+          [N.F5, 340], [N.E5, 340], [N.E5, 340], [N.E5, 180], [N.E5, 180],
+          [N.E5, 340], [N.D5, 340], [N.D5, 340], [N.E5, 340], [N.D5, 650], [N.G5, 750],
+          [N.REST, 600]
+        ];
+
+        this.playlist = [...jingleBells];
+      }
+
+      ensureContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playMusicBoxNote(freq, durationMs, volume = 0.08) {
+        if (!freq || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const release = Math.max(0.8, durationMs / 1000 + 0.45);
+
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        const subGain = this.ctx.createGain();
+
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(freq, now);
+
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(freq * 2, now);
+        subGain.gain.setValueAtTime(0.18, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(volume, now + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + release);
+
+        osc1.connect(gain);
+        osc2.connect(subGain);
+        subGain.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + release + 0.05);
+        osc2.stop(now + release + 0.05);
+      }
+
+      playChime() {
+        try {
+          this.ensureContext();
+          const notes = [659.25, 880.00, 1174.66, 1318.51];
+          notes.forEach((freq, idx) => {
+            setTimeout(() => {
+              this.playMusicBoxNote(freq, 420, 0.065);
+            }, idx * 65);
+          });
+        } catch (e) {}
+      }
+
+      scheduleNext() {
+        if (!this.isPlaying) return;
+        const [freq, dur] = this.playlist[this.stepIndex];
+        this.playMusicBoxNote(freq, dur, 0.075);
+        this.stepIndex = (this.stepIndex + 1) % this.playlist.length;
+        this.timer = setTimeout(() => this.scheduleNext(), dur);
+      }
+
+      toggle() {
+        this.ensureContext();
+        if (this.isPlaying) {
+          this.stop();
+        } else {
+          this.start();
+        }
+        return this.isPlaying;
+      }
+
+      start() {
+        if (this.isPlaying) return;
+        this.isPlaying = true;
+        this.scheduleNext();
+      }
+
+      stop() {
+        this.isPlaying = false;
+        if (this.timer) {
+          clearTimeout(this.timer);
+          this.timer = null;
+        }
+      }
+    }
+
+    const musicBox = new ChristmasMusicBox();
+    const musicToggleBtn = document.getElementById('musicToggle');
+    const musicBtnText = document.getElementById('musicBtnText');
+
+    musicToggleBtn.addEventListener('click', () => {
+      const active = musicBox.toggle();
+      musicToggleBtn.classList.toggle('playing', active);
+      musicToggleBtn.setAttribute('aria-pressed', String(active));
+      musicBtnText.textContent = active ? 'Sonando · Pausar' : 'Música navideña';
+    });
+
+    const surprises = {
+      1: ["La primera luz", "✨", "Todo viaje bonito comienza con una pequeña chispa. Que este calendario sea una colección de momentos para sonreír."],
+      2: ["Un deseo", "⭐", "Piensa en algo que te gustaría vivir antes de que termine el año. Guárdalo cerquita del corazón."],
+      3: ["Un detalle para ti", "🎁", "Hoy toca recordar que mereces recibir cosas bonitas, incluso en los días más sencillos."],
+      4: ["Una bienvenida", "💌", "¡Bienvenido a este pequeño rincón navideño! Durante estos días encontrarás sorpresas, palabras bonitas y un poquito de magia."],
+      5: ["Sorpresa visual", "🎨", "Hoy te espera una pequeña sorpresa para los ojos. ¡Déjate sorprender!"],
+      6: ["Recomendación musical navideña", "🎶", "Hoy te recomiendo escuchar «Have Yourself a Merry Little Christmas» (o tu villancico clásico favorito) mientras disfrutas de un momento de calma. Deja que sus acordes cálidos llenen la habitación de espíritu navideño."],
+      7: ["Muñeco de invierno", "⛄", "Esta noche, un muñeco de nieve sonriente, un deseo o unas palabras bonitas: un pequeño regalo para acompañar la calma."],
+      8: ["Un mensaje inesperado", "💌", "A veces unas cuantas palabras llegan justo a tiempo. Hoy te regalo un mensaje para alegrarte el día."],
+      9: ["Dulce de jengibre", "🍪", "Que la calidez de lo hecho con cariño te acompañe hoy. Un pequeño gesto amable puede endulzar todo el día."],
+      10: ["Bastón de dulce", "🍬", "Un bastón de dulce y un instante bonito de este diciembre: tómate cinco minutos para respirar, endulzar el día y disfrutar."],
+      11: ["Bastón de alegría", "🍬", "Un recordatorio dulce para compartir una sonrisa o una charla linda con alguien a quien aprecias."],
+      12: ["Rincón acogedor", "🧦", "Cuelga tus mejores deseos junto al corazón: lo mejor de estas fechas siempre está en los pequeños detalles."],
+      13: ["Un poema para el alma", "📜", "Recomendación poética del día: busca y lee en voz baja un poema invernal o navideño —como unos versos de Mario Benedetti, Gabriela Mistral o «Noche de paz»—. A veces unas pocas líneas bastan para abrigar el corazón."],
+      14: ["Luz de vela", "🕯️", "Enciende una vela o una luz cálida esta noche y agradece por todo lo bueno que te trajo este año."],
+      15: ["Sonrisa de invierno", "⛄", "Aunque haga frío afuera, siempre hay formas de encender la alegría por dentro."],
+      16: ["Taza humeante", "☕", "Pausa obligatoria: prepárate una bebida caliente, ponte cómodo y disfruta del presente sin prisas."],
+      17: ["Guía en la noche", "🦌", "Como la nariz brillante de Rodolfo, que tu intuición y tu entusiasmo iluminen cada nuevo camino."],
+      18: ["Guardián de sueños", "💂", "Que la valentía y la ilusión te acompañen en cada proyecto que quieras cumplir el próximo año."],
+      19: ["Corona de buenos deseos", "🎄", "Un círculo infinito de cariño, salud y momentos inolvidables para ti y los tuyos."],
+      20: ["Abrigo del corazón", "🧤", "Rodéate de personas y recuerdos que te hagan sentir en casa estés donde estés."],
+      21: ["Trineo de ilusiones", "🛷", "¡Ya casi llegamos! Haz una lista mental de tres cosas bonitas que te gustaría agradecer hoy."],
+      22: ["Espíritu festivo", "🎅", "Mantén viva la capacidad de asombro y la alegría genuina; ahí es donde realmente vive la magia."],
+      23: ["Luz en la nieve", "🏮", "La víspera tiene un encanto especial. Disfruta la emoción de las horas previas a la celebración."],
+      24: ["Campanas de Nochebuena", "🔔", "¡Feliz Nochebuena! Que la paz, el amor y la magia te encuentren hoy y te acompañen siempre."]
+    };
+
+    const doorStyles = [
+      'variant-white', 'variant-green', 'variant-red', 'variant-green',
+      'variant-white alt-border', 'variant-red', 'variant-green', 'variant-white',
+      'variant-red', 'variant-green', 'variant-white', 'variant-green',
+      'variant-white alt-border', 'variant-red', 'variant-green', 'variant-red',
+      'variant-green', 'variant-white', 'variant-red', 'variant-green',
+      'variant-red', 'variant-green', 'variant-white alt-border', 'variant-red'
+    ];
+
+    function getIllustrationSVG(day) {
+      const icons = {
+        1: `<svg viewBox="0 0 64 64" class="w-full h-full"><ellipse cx="32" cy="56" rx="14" ry="3" fill="#00000018"/><rect x="28" y="47" width="8" height="9" rx="1.5" fill="#7d4a2d"/><polygon points="32,12 17,27 24,27 14,38 22,38 11,49 53,49 42,38 50,38 40,27 47,27" fill="#1b5e4b"/><polygon points="32,12 32,49 53,49 42,38 50,38 40,27 47,27" fill="#14493a"/><path d="M21 31 Q32 35 43 31" fill="none" stroke="#f9d982" stroke-width="1.8" stroke-dasharray="2 2"/><path d="M16 42 Q32 47 48 42" fill="none" stroke="#f9d982" stroke-width="1.8" stroke-dasharray="2 2"/><polygon points="32,5 34.2,10 39.5,10.5 35.5,14 36.8,19 32,16.2 27.2,19 28.5,14 24.5,10.5 29.8,10" fill="#e6a832"/><circle cx="27" cy="24" r="2.3" fill="#d93829"/><circle cx="37" cy="29" r="2.3" fill="#fdfbf7"/><circle cx="24" cy="36" r="2.3" fill="#e6a832"/><circle cx="39" cy="43" r="2.5" fill="#d93829"/><circle cx="22" cy="45" r="2.2" fill="#fdfbf7"/></svg>`,
+        2: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M10 48 Q24 38 38 26" fill="none" stroke="#f9d982" stroke-width="4.5" stroke-linecap="round" opacity="0.85"/><path d="M14 53 Q28 43 41 31" fill="none" stroke="#e6a832" stroke-width="2.5" stroke-linecap="round"/><path d="M8 41 Q21 33 34 22" fill="none" stroke="#fdfbf7" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 3"/><polygon points="44,10 47.5,18.5 56.5,19.2 49.6,25 51.8,33.8 44,29 36.2,33.8 38.4,25 31.5,19.2 40.5,18.5" fill="#e6a832"/><polygon points="44,10 47.5,18.5 56.5,19.2 49.6,25 51.8,33.8 44,29" fill="#f5be49"/><circle cx="23" cy="27" r="1.8" fill="#fdfbf7"/><circle cx="31" cy="47" r="2" fill="#f9d982"/></svg>`,
+        3: `<svg viewBox="0 0 64 64" class="w-full h-full"><ellipse cx="32" cy="56" rx="18" ry="3" fill="#00000018"/><rect x="14" y="25" width="36" height="29" rx="3" fill="#fdfbf7"/><rect x="32" y="25" width="18" height="29" rx="2" fill="#f2e8d5"/><rect x="11" y="19" width="42" height="8" rx="2.5" fill="#f9d982"/><rect x="29" y="19" width="6" height="35" fill="#e6a832"/><rect x="14" y="36" width="36" height="5" fill="#e6a832"/><path d="M32 19 C22 8, 13 14, 24 19 Z" fill="#e6a832"/><path d="M32 19 C42 8, 51 14, 40 19 Z" fill="#f5be49"/><circle cx="32" cy="19" r="3.2" fill="#d93829"/></svg>`,
+        4: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="29" r="20" fill="#dff1ed"/><path d="M14 36 Q32 32 50 36 A20 20 0 0 1 14 36 Z" fill="#fdfbf7"/><rect x="24" y="27" width="16" height="11" rx="1" fill="#d93829"/><polygon points="21,28 32,19 43,28" fill="#1b5e4b"/><rect x="30" y="31" width="4" height="7" fill="#e6a832"/><circle cx="22" cy="21" r="1.4" fill="#ffffff"/><circle cx="41" cy="20" r="1.4" fill="#ffffff"/><circle cx="32" cy="15" r="1.3" fill="#ffffff"/><circle cx="20" cy="30" r="1.2" fill="#ffffff"/><path d="M16 46 H48 L51 55 H13 Z" fill="#e6a832"/><rect x="18" y="49" width="28" height="2.5" rx="1" fill="#b87e19"/></svg>`,
+        5: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M32 12 C18 12, 10 22, 11 34 C12 45, 22 52, 33 51 C39 50, 41 45, 39 41 C37 38, 40 35, 44 35 C51 35, 54 29, 52 22 C49 15, 41 12, 32 12 Z" fill="#f4dcb8" stroke="#d4b183" stroke-width="1.5"/><circle cx="22" cy="22" r="3.2" fill="#d93829"/><circle cx="32" cy="18" r="3.2" fill="#1b5e4b"/><circle cx="42" cy="21" r="3.2" fill="#e6a832"/><circle cx="19" cy="32" r="3.2" fill="#3b82f6"/><circle cx="26" cy="42" r="3" fill="#fdfbf7"/><path d="M37 49 L52 14" stroke="#7d4a2d" stroke-width="3.5" stroke-linecap="round"/><path d="M50 17 C52 11, 56 10, 56 14 C56 17, 53 19, 50 17 Z" fill="#d93829"/></svg>`,
+        6: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M22 18 C15 18, 13 28, 10 38 H34 C31 28, 29 18, 22 18 Z" fill="#e6a832"/><circle cx="22" cy="40" r="3.2" fill="#fdfbf7"/><circle cx="40" cy="46" r="5.5" fill="#f9d982"/><circle cx="52" cy="42" r="5.5" fill="#f9d982"/><path d="M44.5 46 V22 L56.5 18 V42" fill="none" stroke="#f9d982" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/><line x1="44.5" y1="28" x2="56.5" y2="24" stroke="#fdfbf7" stroke-width="2.5"/><circle cx="34" cy="15" r="2" fill="#fdfbf7"/><circle cx="14" cy="48" r="1.8" fill="#f9d982"/></svg>`,
+        7: `<svg viewBox="0 0 64 64" class="w-full h-full"><ellipse cx="32" cy="56" rx="15" ry="3" fill="#00000018"/><circle cx="32" cy="43" r="12.5" fill="#fdfbf7"/><circle cx="32" cy="25" r="8.8" fill="#fdfbf7"/><path d="M23 18 C25 11, 39 11, 41 18 Z" fill="#1b5e4b"/><rect x="21" y="17" width="22" height="3" rx="1.5" fill="#1b5e4b"/><circle cx="29" cy="24" r="1.4" fill="#1e2e29"/><circle cx="35" cy="24" r="1.4" fill="#1e2e29"/><polygon points="32,25.5 39.5,27.5 32,29" fill="#e6a832"/><path d="M24 31.5 H40 L39 35.5 H25 Z" fill="#d93829"/><circle cx="32" cy="40" r="1.6" fill="#1e2e29"/><circle cx="32" cy="46" r="1.6" fill="#1e2e29"/></svg>`,
+        8: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="10" y="18" width="44" height="30" rx="3.5" fill="#f7efe0" stroke="#d8c7ab" stroke-width="1.5"/><path d="M11 19 L32 35 L53 19" fill="none" stroke="#d8c7ab" stroke-width="2" stroke-linejoin="round"/><path d="M11 47 L25 32 M53 47 L39 32" stroke="#e4d6be" stroke-width="1.5"/><path d="M24 33 C19 29, 16 32, 18 35 C20 36, 22 35, 24 33 Z" fill="#1b5e4b"/><path d="M40 33 C45 29, 48 32, 46 35 C44 36, 42 35, 40 33 Z" fill="#1b5e4b"/><circle cx="32" cy="34" r="6" fill="#d93829"/><circle cx="32" cy="34" r="3.5" fill="none" stroke="#f9d982" stroke-width="1.2"/></svg>`,
+        9: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="17" r="9.5" fill="#c7783e"/><path d="M13 30 H51 M32 26 V42 L21 55 M32 42 L43 55" stroke="#c7783e" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="28.5" cy="15" r="1.5" fill="#fdfbf7"/><circle cx="35.5" cy="15" r="1.5" fill="#fdfbf7"/><path d="M28.5 20 Q32 23.5 35.5 20" stroke="#fdfbf7" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M28 26 L32 28 L36 26 L36 29 L32 27 L28 29 Z" fill="#1b5e4b"/><circle cx="32" cy="33" r="2.2" fill="#fdfbf7"/><circle cx="32" cy="39" r="2.2" fill="#e6a832"/><path d="M14 28 V32 M50 28 V32" stroke="#fdfbf7" stroke-width="2" stroke-linecap="round"/></svg>`,
+        10: `<svg viewBox="0 0 64 64" class="w-full h-full"><ellipse cx="32" cy="56" rx="14" ry="2.8" fill="#00000018"/><path d="M23 22 C23 10, 43 10, 43 22 V51" fill="none" stroke="#fdfbf7" stroke-width="7.5" stroke-linecap="round"/><path d="M23 22 C23 10, 43 10, 43 22 V51" fill="none" stroke="#d93829" stroke-width="7.5" stroke-linecap="butt" stroke-dasharray="5 5"/><path d="M43 33 C51 27, 55 34, 46 37 Z" fill="#1b5e4b"/><path d="M43 33 C49 24, 55 28, 48 35 Z" fill="#257a62"/><circle cx="44.5" cy="34.5" r="2.8" fill="#e6a832"/></svg>`,
+        11: `<svg viewBox="0 0 64 64" class="w-full h-full"><g transform="rotate(-24 32 32)"><path d="M26 22 C26 13, 38 13, 38 22 V52" fill="none" stroke="#fdfbf7" stroke-width="6.5" stroke-linecap="round"/><path d="M26 22 C26 13, 38 13, 38 22 V52" fill="none" stroke="#d93829" stroke-width="6.5" stroke-dasharray="4.5 5"/></g><g transform="rotate(24 32 32)"><path d="M26 22 C26 13, 38 13, 38 22 V52" fill="none" stroke="#fdfbf7" stroke-width="6.5" stroke-linecap="round"/><path d="M26 22 C26 13, 38 13, 38 22 V52" fill="none" stroke="#d93829" stroke-width="6.5" stroke-dasharray="4.5 5"/></g><path d="M32 34 C24 27, 19 33, 27 36 Z" fill="#1b5e4b"/><path d="M32 34 C40 27, 45 33, 37 36 Z" fill="#1b5e4b"/><circle cx="32" cy="35" r="3" fill="#e6a832"/></svg>`,
+        12: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M24 16 H40 V35 C40 44, 34 51, 23 51 C16 51, 13 46, 15 41 C17 37, 24 37, 24 33 Z" fill="#d93829"/><path d="M15 41 C17 38, 21 39, 22 44 C22 48, 19 51, 16 49 C14 47, 13 44, 15 41 Z" fill="#e6a832"/><rect x="21" y="12" width="22" height="8" rx="3" fill="#fdfbf7"/><line x1="25" y1="26" x2="39" y2="26" stroke="#f9d982" stroke-width="2" stroke-dasharray="3 2"/><path d="M40 13 C44 10, 47 13, 44 16" fill="none" stroke="#e6a832" stroke-width="2"/></svg>`,
+        13: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="16" y="14" width="28" height="36" rx="2" fill="#f7eedc" stroke="#d6c29f" stroke-width="1.5"/><rect x="13" y="11" width="34" height="5.5" rx="2.7" fill="#e6a832"/><rect x="13" y="47.5" width="34" height="5.5" rx="2.7" fill="#e6a832"/><line x1="21" y1="23" x2="37" y2="23" stroke="#1b5e4b" stroke-width="2.2" stroke-linecap="round"/><line x1="21" y1="29" x2="39" y2="29" stroke="#1b5e4b" stroke-width="2.2" stroke-linecap="round"/><line x1="21" y1="35" x2="35" y2="35" stroke="#1b5e4b" stroke-width="2.2" stroke-linecap="round"/><line x1="21" y1="41" x2="31" y2="41" stroke="#d93829" stroke-width="2.2" stroke-linecap="round"/><path d="M36 44 L51 20 C54 24, 51 32, 41 42 Z" fill="#d93829"/><line x1="35" y1="46" x2="48" y2="24" stroke="#fdfbf7" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+        14: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M32 9 C37 16, 37 21, 32 23 C27 21, 27 16, 32 9 Z" fill="#e6a832"/><path d="M32 13 C34.5 17, 34.5 20, 32 21.5 C29.5 20, 29.5 17, 32 13 Z" fill="#fdfbf7"/><rect x="25" y="25" width="14" height="25" rx="2.5" fill="#fdfbf7"/><path d="M25 30 Q28 34 31 30 Q35 35 39 30" fill="none" stroke="#f0e4ce" stroke-width="2"/><ellipse cx="32" cy="51" rx="18" ry="4.5" fill="#1b5e4b"/><circle cx="24" cy="50" r="2.5" fill="#d93829"/><circle cx="32" cy="52" r="2.5" fill="#d93829"/><circle cx="40" cy="50" r="2.5" fill="#d93829"/></svg>`,
+        15: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="43" r="13" fill="#fdfbf7"/><circle cx="32" cy="25" r="9" fill="#fdfbf7"/><rect x="24" y="10" width="16" height="8" rx="1.5" fill="#1e2e29"/><rect x="20" y="17" width="24" height="3" rx="1.5" fill="#1e2e29"/><rect x="24" y="15.5" width="16" height="2" fill="#d93829"/><circle cx="29" cy="23.5" r="1.4" fill="#1e2e29"/><circle cx="35" cy="23.5" r="1.4" fill="#1e2e29"/><polygon points="32,25 40,27 32,28.5" fill="#e6a832"/><rect x="23" y="31.5" width="18" height="4.5" rx="2" fill="#d93829"/><rect x="35" y="34" width="4.5" height="10" rx="1.5" fill="#d93829"/><circle cx="32" cy="41" r="1.6" fill="#1e2e29"/><circle cx="32" cy="47" r="1.6" fill="#1e2e29"/></svg>`,
+        16: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M25 18 Q23 13 26 9 M33 17 Q31 12 34 8 M40 18 Q38 13 41 9" fill="none" stroke="#f9d982" stroke-width="2" stroke-linecap="round"/><path d="M45 27 H50 C54 27, 54 41, 50 41 H45" fill="none" stroke="#fdfbf7" stroke-width="4" stroke-linecap="round"/><path d="M16 23 H46 V41 C46 49, 39 53, 31 53 C23 53, 16 49, 16 41 Z" fill="#fdfbf7"/><ellipse cx="31" cy="23" rx="15" ry="3.5" fill="#6e3b23"/><rect x="24" y="20.5" width="5" height="4" rx="1" fill="#ffffff"/><rect x="32" y="21" width="5" height="4" rx="1" fill="#ffffff"/><path d="M17 34 H45" stroke="#1b5e4b" stroke-width="4"/></svg>`,
+        17: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M24 21 L18 10 M21 15 L15 14 M40 21 L46 10 M43 15 L49 14" stroke="#f9d982" stroke-width="3" stroke-linecap="round"/><ellipse cx="32" cy="32" rx="13" ry="14" fill="#b86d35"/><ellipse cx="32" cy="38" rx="9" ry="7" fill="#dfb083"/><circle cx="27" cy="29" r="2" fill="#1e2e29"/><circle cx="37" cy="29" r="2" fill="#1e2e29"/><circle cx="32" cy="36" r="4.5" fill="#d93829"/><circle cx="30.5" cy="34.5" r="1.3" fill="#ffffff"/><path d="M21 46 Q32 51 43 46 L41 53 Q32 56 23 53 Z" fill="#1b5e4b"/></svg>`,
+        18: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="23" y="8" width="18" height="11" rx="2" fill="#1b5e4b"/><rect x="19" y="18" width="26" height="3.5" rx="1.5" fill="#e6a832"/><rect x="24" y="21.5" width="16" height="14" rx="2" fill="#f7d5b8"/><circle cx="28" cy="27" r="1.5" fill="#1e2e29"/><circle cx="36" cy="27" r="1.5" fill="#1e2e29"/><path d="M26 31 Q32 29 38 31" stroke="#1e2e29" stroke-width="2" fill="none"/><rect x="21" y="35.5" width="22" height="19" rx="2" fill="#d93829"/><line x1="24" y1="41" x2="40" y2="41" stroke="#e6a832" stroke-width="2.5"/><line x1="24" y1="47" x2="40" y2="47" stroke="#e6a832" stroke-width="2.5"/><rect x="21" y="51" width="22" height="3.5" fill="#1e2e29"/></svg>`,
+        19: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="34" r="16" fill="none" stroke="#1b5e4b" stroke-width="9.5"/><circle cx="32" cy="34" r="16" fill="none" stroke="#257a62" stroke-width="4" stroke-dasharray="5 4"/><circle cx="20" cy="26" r="2.4" fill="#f9d982"/><circle cx="44" cy="27" r="2.4" fill="#f9d982"/><circle cx="19" cy="41" r="2.4" fill="#fdfbf7"/><circle cx="45" cy="41" r="2.4" fill="#fdfbf7"/><circle cx="32" cy="50" r="2.4" fill="#f9d982"/><path d="M32 18 L23 11 L26 21 Z" fill="#f9d982"/><path d="M32 18 L41 11 L38 21 Z" fill="#f9d982"/><circle cx="32" cy="18" r="3" fill="#fdfbf7"/></svg>`,
+        20: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M22 14 C30 14, 34 22, 30 34" fill="none" stroke="#f9d982" stroke-width="2" stroke-dasharray="3 2"/><g transform="rotate(-14 23 36)"><rect x="15" y="22" width="16" height="24" rx="8" fill="#d93829"/><rect x="28" y="31" width="7" height="5" rx="2.5" fill="#d93829"/><rect x="14" y="42" width="18" height="6" rx="2" fill="#fdfbf7"/><circle cx="23" cy="32" r="2.5" fill="#f9d982"/></g><g transform="rotate(14 41 36)"><rect x="33" y="22" width="16" height="24" rx="8" fill="#fdfbf7"/><rect x="29" y="31" width="7" height="5" rx="2.5" fill="#fdfbf7"/><rect x="32" y="42" width="18" height="6" rx="2" fill="#e6a832"/><circle cx="41" cy="32" r="2.5" fill="#d93829"/></g></svg>`,
+        21: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="22" y="16" width="11" height="11" rx="1.5" fill="#1b5e4b"/><rect x="26" y="16" width="3" height="11" fill="#f9d982"/><rect x="34" y="19" width="10" height="9" rx="1.5" fill="#f9d982"/><path d="M15 26 H24 L29 33 H49 V42 H17 Z" fill="#fdfbf7"/><path d="M15 26 H24 L29 33 H49" fill="none" stroke="#e6a832" stroke-width="2.5" stroke-linecap="round"/><path d="M11 48 H51 C56 48, 57 42, 53 40" fill="none" stroke="#e6a832" stroke-width="3.5" stroke-linecap="round"/><line x1="22" y1="42" x2="22" y2="48" stroke="#e6a832" stroke-width="3"/><line x1="42" y1="42" x2="42" y2="48" stroke="#e6a832" stroke-width="3"/></svg>`,
+        22: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M18 25 C20 10, 44 10, 46 25 Z" fill="#d93829"/><circle cx="48" cy="21" r="4.5" fill="#fdfbf7"/><rect x="17" y="23" width="30" height="6" rx="3" fill="#fdfbf7"/><circle cx="32" cy="33" r="10.5" fill="#f7d5b8"/><path d="M19 34 C19 52, 45 52, 45 34 Z" fill="#fdfbf7"/><circle cx="28.5" cy="31" r="1.6" fill="#1e2e29"/><circle cx="35.5" cy="31" r="1.6" fill="#1e2e29"/><circle cx="32" cy="35" r="2.8" fill="#d93829"/></svg>`,
+        23: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="10" r="3" fill="none" stroke="#1b5e4b" stroke-width="2.2"/><polygon points="21,19 32,12 43,19" fill="#1b5e4b"/><rect x="22" y="19" width="20" height="28" rx="2" fill="#f9d982"/><path d="M32 25 C36 30, 36 35, 32 37 C28 35, 28 30, 32 25 Z" fill="#d93829"/><line x1="27" y1="19" x2="27" y2="47" stroke="#1b5e4b" stroke-width="2"/><line x1="37" y1="19" x2="37" y2="47" stroke="#1b5e4b" stroke-width="2"/><rect x="19" y="47" width="26" height="5" rx="2" fill="#1b5e4b"/><ellipse cx="32" cy="54" rx="18" ry="3" fill="#dcebe7"/></svg>`,
+        24: `<svg viewBox="0 0 64 64" class="w-full h-full"><g transform="rotate(-16 25 34)"><path d="M25 18 C17 18, 15 30, 11 43 H39 C35 30, 33 18, 25 18 Z" fill="#e6a832"/><circle cx="25" cy="45" r="3.5" fill="#fdfbf7"/></g><g transform="rotate(16 39 34)"><path d="M39 18 C31 18, 29 30, 25 43 H53 C49 30, 47 18, 39 18 Z" fill="#f5be49"/><circle cx="39" cy="45" r="3.5" fill="#fdfbf7"/></g><path d="M32 18 C22 10, 15 16, 25 20 Z" fill="#1b5e4b"/><path d="M32 18 C42 10, 49 16, 39 20 Z" fill="#1b5e4b"/><circle cx="32" cy="19" r="3" fill="#fdfbf7"/><circle cx="29" cy="22" r="2.2" fill="#fdfbf7"/><circle cx="35" cy="22" r="2.2" fill="#fdfbf7"/></svg>`
+      };
+
+      return icons[day] || icons[24];
+    }
+
+    function getOpenedDays() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(parsed) ? parsed : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function saveOpenedDays(set) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...set]));
+      } catch (e) {}
+    }
+
+    const openedDays = getOpenedDays();
+    const grid = document.getElementById('grid');
+
+    for (let i = 1; i <= 24; i++) {
+      const isOpened = openedDays.has(i);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const doorSizes = {
+        1: 'stamp-wide',
+        4: 'stamp-tall',
+        6: 'stamp-big',
+        11: 'stamp-tall',
+        12: 'stamp-wide',
+        15: 'stamp-wide',
+        17: 'stamp-tall',
+        24: 'stamp-big'
+      };
+      const sizeClass = doorSizes[i] ? ` ${doorSizes[i]}` : '';
+      btn.className = `stamp-door ${doorStyles[i - 1]}${sizeClass}${isOpened ? ' opened' : ''}`;
+      btn.setAttribute('aria-label', `Abrir día ${i}`);
+      btn.innerHTML = `
+        <div class="door-top">
+          <span class="day-badge">${String(i).padStart(2, '0')}</span>
+        </div>
+        <div class="illustration-wrap" aria-hidden="true">
+          ${getIllustrationSVG(i)}
+        </div>
+        <span class="open-label">${isOpened ? 'abierto' : 'abrir'}</span>
+      `;
+      btn.addEventListener('click', () => openDay(i));
+      grid.appendChild(btn);
+    }
+
+    function openDay(n) {
+      const data = surprises[n] || [
+        "Una sorpresa te espera",
+        "⛄",
+        "Este espacio está reservado para tu sorpresa especial. ¡Puedes personalizarlo con tu propio regalo!"
+      ];
+
+      const modalInner = document.getElementById('modalInner');
+      const isEven = n % 2 === 0;
+      modalInner.style.borderColor = isEven ? '#1b5e4b' : '#d93829';
+
+      const illuContainer = document.getElementById('modalIllustration');
+      illuContainer.style.backgroundColor = isEven ? '#1b5e4b' : '#d93829';
+      illuContainer.innerHTML = getIllustrationSVG(n);
+
+      document.getElementById('gift').textContent = data[1];
+      document.getElementById('dayLabel').textContent = `DÍA ${String(n).padStart(2, '0')}`;
+      document.getElementById('modalTitle').textContent = data[0];
+      document.getElementById('message').textContent = data[2];
+
+      const modal = document.getElementById('modal');
+      modal.classList.add('show');
+      document.getElementById('closeModalBtn').focus();
+
+      openedDays.add(n);
+      saveOpenedDays(openedDays);
+
+      const doors = document.querySelectorAll('.stamp-door');
+      if (doors[n - 1]) {
+        doors[n - 1].classList.add('opened');
+        const label = doors[n - 1].querySelector('.open-label');
+        if (label) label.textContent = 'abierto';
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('show');
+    }
+
+    document.getElementById('resetDoorsBtn').addEventListener('click', () => {
+      openedDays.clear();
+      saveOpenedDays(openedDays);
+      document.querySelectorAll('.stamp-door').forEach((door) => {
+        door.classList.remove('opened');
+        const label = door.querySelector('.open-label');
+        if (label) label.textContent = 'abrir';
+      });
+    });
+
+    document.getElementById('modal').addEventListener('click', (e) => {
+      if (e.target.id === 'modal') closeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+  </script>
+</body>
+</html>
