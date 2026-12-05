@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>24 noches de magia · Calendario de Adviento</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-top: #09111e;
+      --bg-bottom: #132238;
+      --card-bg: rgba(255, 255, 255, 0.06);
+      --card-border: rgba(246, 211, 127, 0.35);
+      --card-open: rgba(246, 211, 127, 0.16);
+      --gold: #f6d37f;
+      --gold-soft: #e6be6a;
+      --cream: #fdf8ee;
+      --muted: #b8c4d4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1b3152 0%, var(--bg-top) 55%, #060b14 100%);
+      color: var(--cream);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem 4rem;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Partículas / brillos suaves */
+    .snowflakes {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .snowflake {
+      position: absolute;
+      top: -10px;
+      color: rgba(246, 211, 127, 0.5);
+      user-select: none;
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      to {
+        transform: translateY(105vh) rotate(360deg);
+      }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 860px;
+      z-index: 1;
+      text-align: center;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+      padding: 0.65rem 1.1rem;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+    }
+
+    .badge {
+      font-size: 0.82rem;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    button.btn-pill {
+      background: rgba(246, 211, 127, 0.12);
+      color: var(--cream);
+      border: 1px solid var(--card-border);
+      padding: 0.45rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    button.btn-pill:hover {
+      background: rgba(246, 211, 127, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .ornaments {
+      font-size: 1.25rem;
+      letter-spacing: 0.4rem;
+      color: var(--gold);
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle-top {
+      text-transform: uppercase;
+      letter-spacing: 0.25em;
+      font-size: 0.78rem;
+      color: var(--gold-soft);
+      margin-bottom: 0.35rem;
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.4rem, 6vw, 3.8rem);
+      font-weight: 700;
+      color: var(--cream);
+      text-shadow: 0 4px 24px rgba(246, 211, 127, 0.25);
+      margin-bottom: 0.75rem;
+    }
+
+    .intro {
+      color: var(--muted);
+      max-width: 520px;
+      margin: 0 auto 2.25rem;
+      font-size: 0.98rem;
+      line-height: 1.6;
+    }
+
+    /* Mosaico asimétrico con cajitas de tamaños disparejos */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-auto-rows: 135px;
+      grid-auto-flow: dense;
+      gap: 1rem;
+      margin-bottom: 2.75rem;
+    }
+
+    .door {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+      backdrop-filter: blur(6px);
+      padding: 0.85rem 0.75rem;
+    }
+
+    .door:hover {
+      transform: translateY(-4px) scale(1.015);
+      box-shadow: 0 10px 25px rgba(246, 211, 127, 0.18);
+      border-color: var(--gold);
+    }
+
+    .door.opened {
+      background: var(--card-open);
+      border-color: var(--gold);
+    }
+
+    /* Tamaños disparejos estilo bento / mosaico */
+    .door.wide {
+      grid-column: span 2;
+    }
+    .door.tall {
+      grid-row: span 2;
+    }
+    .door.big {
+      grid-column: span 2;
+      grid-row: span 2;
+    }
+
+    .door-top {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .door-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1;
+    }
+    .door.big .door-num,
+    .door.wide .door-num {
+      font-size: 2.1rem;
+    }
+
+    .door-icon {
+      font-size: 1.9rem;
+      line-height: 1;
+      opacity: 0.92;
+    }
+    .door.tall .door-icon {
+      font-size: 2.5rem;
+    }
+    .door.big .door-icon {
+      font-size: 3.2rem;
+    }
+
+    .door-status {
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-weight: 600;
+    }
+    .door.opened .door-status {
+      color: var(--gold);
+    }
+
+    .footer-quote {
+      font-size: 0.85rem;
+      letter-spacing: 0.22em;
+      color: var(--gold-soft);
+      opacity: 0.85;
+    }
+
+    /* Modal limpio y cálido, sin caja de texto */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 18, 0.82);
+      backdrop-filter: blur(7px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      z-index: 10;
+    }
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal {
+      background: linear-gradient(160deg, #162742 0%, #0d1726 100%);
+      border: 1px solid var(--gold);
+      border-radius: 24px;
+      max-width: 460px;
+      width: 100%;
+      padding: 2.35rem 2rem 2.1rem;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      animation: popIn 0.25s ease;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1rem;
+      right: 1.15rem;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1.65rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .modal-close:hover { color: var(--cream); }
+
+    .modal-emoji {
+      font-size: 2.9rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .modal-day {
+      font-size: 0.8rem;
+      letter-spacing: 0.22em;
+      color: var(--gold);
+      font-weight: 600;
+      margin-bottom: 0.45rem;
+    }
+
+    .modal-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.15rem;
+      color: var(--cream);
+      margin-bottom: 1rem;
+      line-height: 1.15;
+    }
+
+    .modal-text {
+      color: #e6ecf5;
+      font-size: 1.03rem;
+      line-height: 1.75;
+      margin-bottom: 1.65rem;
+    }
+
+    .btn-close-modal {
+      background: rgba(246, 211, 127, 0.16);
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      padding: 0.6rem 1.5rem;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-close-modal:hover {
+      background: var(--gold);
+      color: #0d1726;
+    }
+
+    @media (max-width: 600px) {
+      .grid {
+        grid-template-columns: repeat(3, 1fr);
+        grid-auto-rows: 118px;
+        gap: 0.75rem;
+      }
+      .modal {
+        padding: 2rem 1.4rem 1.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="snowflakes" id="snowflakes"></div>
+
+  <div class="container">
+    <div class="top-bar">
+      <span class="badge">✨ Vista interactiva · Puedes abrir las 24 puertas</span>
+      <div class="controls">
+        <button class="btn-pill" id="musicBtn">🎵 All I Want for Christmas: OFF</button>
+        <button class="btn-pill" id="resetBtn">Reiniciar puertas</button>
+      </div>
+    </div>
+
+    <div class="ornaments">⛄ ✧ 🍬 ✧ 🎄</div>
+    <div class="subtitle-top">Calendario de Adviento</div>
+    <h1>24 noches de magia</h1>
+    <p class="intro">Cada puerta guarda un pequeño detalle pensado con mucho cariño. Elige un día y descubre lo que tiene para ti.</p>
+
+    <div class="grid" id="calendarGrid"></div>
+
+    <div class="footer-quote">✦ QUE LA MAGIA TE ENCUENTRE ✦</div>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <button class="modal-close" id="modalClose">&times;</button>
+      <div class="modal-emoji" id="modalEmoji">🎁</div>
+      <div class="modal-day" id="modalDay">DÍA 01</div>
+      <h2 class="modal-title" id="modalTitle">La primera luz</h2>
+      <p class="modal-text" id="modalText"></p>
+      <button class="btn-close-modal" id="modalDoneBtn">Guardar en el corazón ✨</button>
+    </div>
+  </div>
+
+  <script>
+    const daysData = [
+      {
+        day: 1,
+        size: "wide",
+        emoji: "🎄",
+        title: "La primera luz",
+        text: "Hoy empieza una cuenta regresiva muy especial, y quería que supieras desde el primer día lo valioso que es tenerte cerca. Que diciembre te regale motivos bonitos para sonreír desde hoy mismo."
+      },
+      {
+        day: 2,
+        size: "",
+        emoji: "⛄",
+        title: "Una brisa fresca para ti",
+        text: "Ojalá hoy puedas abrir una ventana, sentir el aire fresco en la cara y soltar por un ratito todo lo que pesa. Te merecés cinco minutos de calma absoluta solo para vos."
+      },
+      {
+        day: 3,
+        size: "",
+        emoji: "🎁",
+        title: "Algo bien frío y rico",
+        text: "Hoy es la excusa perfecta para prepararte tu bebida favorita bien helada y disfrutarla despacio, sin mirar el reloj. Qué lindo es cuidarte y regalarle un mimo fresco a tu día."
+      },
+      {
+        day: 4,
+        size: "tall",
+        emoji: "⭐",
+        title: "Tu forma de iluminar",
+        text: "A veces no te das cuenta, pero un gesto tuyo, una charla o una sonrisa pueden alegrarle el día entero a alguien más. Gracias por ser exactamente como sos."
+      },
+      {
+        day: 5,
+        size: "",
+        emoji: "🔔",
+        title: "La canción que te abraza",
+        text: "Poné esa canción que siempre te levanta el ánimo y dejá que suene fuerte un rato. Que la música navideña te acompañe hoy como un abrazo lleno de buena energía."
+      },
+      {
+        day: 6,
+        size: "big",
+        emoji: "🎅",
+        title: "Un gusto dulce y fresco",
+        text: "Date el permiso de disfrutar algo bien frío y delicioso, con esa misma alegría navideña de cuando éramos chicos. No hace falta esperar una fecha especial para celebrar que estás aquí."
+      },
+      {
+        day: 7,
+        size: "",
+        emoji: "🌟",
+        title: "Mirar el cielo de noche",
+        text: "Cuando caiga la tarde y baje un poco el calor, mirá un segundo hacia arriba. Incluso en las noches más largas de diciembre, siempre hay estrellas recordándote todo lo lindo que está por venir."
+      },
+      {
+        day: 8,
+        size: "",
+        emoji: "🕯️",
+        title: "Todo lo bueno que sembraste",
+        text: "Quería recordarte hoy lo mucho que valés y todo lo lindo que dejás en las personas que te rodean. Este año navideño tuvo momentos hermosos simplemente porque vos estuviste en ellos."
+      },
+      {
+        day: 9,
+        size: "wide",
+        emoji: "❄️",
+        title: "Tu refugio de calma",
+        text: "Deseo que hoy encuentres un rincón fresco, una sombra amable y esa sensación tan linda de sentirte en casa. Siempre vas a tener un lugar donde te quieran bien y sin condiciones."
+      },
+      {
+        day: 10,
+        size: "",
+        emoji: "🍬",
+        title: "Aire liviano para el alma",
+        text: "Ningún día es igual a otro, y hoy es una oportunidad nueva para respirar hondo, bajar un cambio y disfrutar de las pequeñas cosas dulces que hacen bonito el presente."
+      },
+      {
+        day: 11,
+        size: "tall",
+        emoji: "💌",
+        title: "Un mensaje con cariño",
+        text: "Si estás leyendo esto, es porque alguien pensó en vos y quiso dejarte un pedacito de afecto navideño escondido detrás de esta puerta. Nunca te olvides de lo mucho que se te quiere."
+      },
+      {
+        day: 12,
+        size: "",
+        emoji: "🎄",
+        title: "Mitad de este viaje",
+        text: "Ya llegamos a la mitad de estas 24 noches y mi mayor deseo es que cada día te sientas más querida, más tranquila y rodeada de personas que te cuiden el corazón."
+      },
+      {
+        day: 13,
+        size: "",
+        emoji: "🔔",
+        title: "Puertas que se abren",
+        text: "Ojalá todo lo que venís deseando en silencio empiece a tomar forma muy pronto. Tenés una fuerza y una luz navideña preciosas, y te merecés que te pasen cosas maravillosas."
+      },
+      {
+        day: 14,
+        size: "wide",
+        emoji: "🧦",
+        title: "Limonada y buena compañía",
+        text: "La felicidad muchas veces no necesita grandes planes: alcanza con algo bien fresco para tomar, una charla sin apuros y la tranquilidad de saber que hay gente que te adora."
+      },
+      {
+        day: 15,
+        size: "",
+        emoji: "🌙",
+        title: "Brisa de medianoche",
+        text: "Cuando llegue la noche, soltá cualquier preocupación del día y dejá que el aire fresco de diciembre te abrace. Descansá bonito, que mañana sigue la magia navideña."
+      },
+      {
+        day: 16,
+        size: "",
+        emoji: "🎀",
+        title: "Tu toque único",
+        text: "Todo lo que hacés lleva tu sello especial, esa calidez que no se puede imitar. Regalate hoy un ratito para hacer eso que tanto disfrutás y te hace bien."
+      },
+      {
+        day: 17,
+        size: "",
+        emoji: "🦌",
+        title: "Que nunca te falte ilusión",
+        text: "Seguí confiando en tu intuición y en esa capacidad tan linda que tenés de encontrarle el lado luminoso a la vida. La Navidad es mucho más linda con vos."
+      },
+      {
+        day: 18,
+        size: "big",
+        emoji: "🎁",
+        title: "Tarde fresca y corazón contento",
+        text: "Fruta fría, una tarde tranquila y el cariño genuino de quienes te rodean: ojalá hoy sientas en cada detalle lo importante que sos. Al final, lo mejor de estas fiestas siempre es compartirlas con vos."
+      },
+      {
+        day: 19,
+        size: "",
+        emoji: "❄️",
+        title: "Un recuerdo bonito de hoy",
+        text: "Ojalá hoy pase algo sencillo que te saque una sonrisa de esas que duran todo el día. Guardá ese instante navideño en el corazón como un tesoro propio."
+      },
+      {
+        day: 20,
+        size: "",
+        emoji: "⭐",
+        title: "Pedí un deseo bien grande",
+        text: "Cerrá los ojos un segundo e imaginá todo lo hermoso que querés construir. Yo desde acá hago fuerza para que cada uno de tus deseos de Navidad se te cumpla."
+      },
+      {
+        day: 21,
+        size: "",
+        emoji: "🕯️",
+        title: "Cuidate con ternura",
+        text: "Trátate hoy con la misma paciencia, dulzura y cariño con los que vos cuidás a los demás. Respirá fresco, descansá y date todo el amor que merecés."
+      },
+      {
+        day: 22,
+        size: "wide",
+        emoji: "🥂",
+        title: "Un brindis por vos",
+        text: "Antes de que lleguen las fiestas, quiero brindar por todo lo que superaste, por tu valentía y por la alegría enorme que significa coincidir con vos en esta Navidad."
+      },
+      {
+        day: 23,
+        size: "",
+        emoji: "🎀",
+        title: "La víspera más linda",
+        text: "Ya falta muy poquito para Nochebuena. Prepará el corazón para recibir días llenos de abrazos sinceros, risas compartidas y mucha paz."
+      },
+      {
+        day: 24,
+        size: "",
+        emoji: "🎅",
+        title: "Noche de magia y amor",
+        text: "Llegamos al día 24 y mi deseo más profundo es que la paz, la salud y el amor te abracen hoy y siempre. Gracias por ser un regalo navideño tan hermoso en mi vida. ¡Feliz Navidad!"
+      }
+    ];
+
+    const grid = document.getElementById("calendarGrid");
+    const backdrop = document.getElementById("modalBackdrop");
+    const modalEmoji = document.getElementById("modalEmoji");
+    const modalDay = document.getElementById("modalDay");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalText = document.getElementById("modalText");
+
+    let openedDays = JSON.parse(localStorage.getItem("advent_blue_warm_opened") || "[]");
+
+    function renderGrid() {
+      grid.innerHTML = "";
+      daysData.forEach(item => {
+        const isOpened = openedDays.includes(item.day);
+        const card = document.createElement("div");
+        card.className = `door ${item.size} ${isOpened ? "opened" : ""}`;
+        card.innerHTML = `
+          <div class="door-top">
+            <span class="door-num">${String(item.day).padStart(2, "0")}</span>
+            <span class="door-status">${isOpened ? "Abierta ✓" : "Navidad"}</span>
+          </div>
+          <div class="door-icon" aria-label="Imagen navideña">${item.emoji}</div>
+          <div class="door-status">${isOpened ? "Leer de nuevo" : "Abrir"}</div>
+        `;
+        card.addEventListener("click", () => openDoor(item));
+        grid.appendChild(card);
+      });
+    }
+
+    function openDoor(item) {
+      if (!openedDays.includes(item.day)) {
+        openedDays.push(item.day);
+        localStorage.setItem("advent_blue_warm_opened", JSON.stringify(openedDays));
+        renderGrid();
+      }
+      modalEmoji.textContent = item.emoji;
+      modalDay.textContent = `DÍA ${String(item.day).padStart(2, "0")}`;
+      modalTitle.textContent = item.title;
+      modalText.textContent = item.text;
+      backdrop.classList.add("active");
+    }
+
+    function closeModal() {
+      backdrop.classList.remove("active");
+    }
+
+    document.getElementById("modalClose").addEventListener("click", closeModal);
+    document.getElementById("modalDoneBtn").addEventListener("click", closeModal);
+
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) closeModal();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      openedDays = [];
+      localStorage.removeItem("advent_blue_warm_opened");
+      renderGrid();
+    });
+
+    // Melodía navideña clásica (Jingle Bells) con activación confiable al tocar/hacer clic
+    let audioCtx = null;
+    let isPlaying = false;
+    let noteTimer = null;
+    let unlocked = false;
+
+    const jingleMelody = [
+      { f: 659.25, d: 240 }, // E5
+      { f: 659.25, d: 240 }, // E5
+      { f: 659.25, d: 460 }, // E5
+      { f: 659.25, d: 240 }, // E5
+      { f: 659.25, d: 240 }, // E5
+      { f: 659.25, d: 460 }, // E5
+      { f: 659.25, d: 240 }, // E5
+      { f: 783.99, d: 240 }, // G5
+      { f: 523.25, d: 290 }, // C5
+      { f: 587.33, d: 210 }, // D5
+      { f: 659.25, d: 650 }, // E5
+      { f: 0,      d: 140 },
+      { f: 698.46, d: 240 }, // F5
+      { f: 698.46, d: 240 }, // F5
+      { f: 698.46, d: 270 }, // F5
+      { f: 698.46, d: 210 }, // F5
+      { f: 698.46, d: 240 }, // F5
+      { f: 659.25, d: 240 }, // E5
+      { f: 659.25, d: 240 }, // E5
+      { f: 659.25, d: 140 }, // E5
+      { f: 659.25, d: 140 }, // E5
+      { f: 659.25, d: 240 }, // E5
+      { f: 587.33, d: 240 }, // D5
+      { f: 587.33, d: 240 }, // D5
+      { f: 659.25, d: 240 }, // E5
+      { f: 587.33, d: 460 }, // D5
+      { f: 783.99, d: 460 }, // G5
+      { f: 0,      d: 260 }
+    ];
+    let noteIdx = 0;
+
+    function playClearNote(freq, durationMs) {
+      if (!audioCtx || audioCtx.state !== "running" || freq <= 0) return;
+      const now = audioCtx.currentTime;
+      const durSec = Math.max(0.08, durationMs / 1000);
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.32, now + 0.015);
+      gain.gain.setValueAtTime(0.28, now + durSec * 0.65);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + durSec + 0.05);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(now);
+      osc.stop(now + durSec + 0.07);
+    }
+
+    function stepMelody() {
+      clearTimeout(noteTimer);
+      if (!isPlaying) return;
+      if (audioCtx && audioCtx.state === "running") {
+        const item = jingleMelody[noteIdx % jingleMelody.length];
+        playClearNote(item.f, item.d);
+        noteIdx++;
+        noteTimer = setTimeout(stepMelody, item.d);
+      } else {
+        noteTimer = setTimeout(stepMelody, 200);
+      }
+    }
+
+    const musicBtn = document.getElementById("musicBtn");
+
+    function updateBtnLabel() {
+      if (!isPlaying) {
+        musicBtn.textContent = "🎵 Activar música (OFF)";
+      } else if (audioCtx && audioCtx.state === "running") {
+        musicBtn.textContent = "🎵 Música navideña: SONANDO";
+      } else {
+        musicBtn.textContent = "🎵 Toca para escuchar";
+      }
+    }
+
+    async function ensureAudioAndPlay() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+          await audioCtx.resume();
+        }
+        isPlaying = true;
+        unlocked = audioCtx.state === "running";
+        updateBtnLabel();
+        stepMelody();
+      } catch (e) {
+        updateBtnLabel();
+      }
+    }
+
+    function pauseMusic() {
+      isPlaying = false;
+      clearTimeout(noteTimer);
+      updateBtnLabel();
+    }
+
+    // Al primer toque o clic en cualquier parte de la página (ej. abrir una cajita), se habilita y suena
+    async function handleFirstGesture() {
+      if (!unlocked) {
+        await ensureAudioAndPlay();
+      }
+    }
+
+    document.addEventListener("pointerdown", handleFirstGesture, { passive: true });
+    document.addEventListener("touchstart", handleFirstGesture, { passive: true });
+    document.addEventListener("click", handleFirstGesture, { passive: true });
+
+    musicBtn.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      if (isPlaying && audioCtx && audioCtx.state === "running") {
+        pauseMusic();
+      } else {
+        await ensureAudioAndPlay();
+      }
+    });
+
+    // Intento inicial por si el navegador permite autoplay sin gesto
+    window.addEventListener("DOMContentLoaded", () => {
+      isPlaying = true;
+      updateBtnLabel();
+      if (window.AudioContext || window.webkitAudioContext) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        audioCtx.resume().then(() => {
+          if (audioCtx.state === "running") {
+            unlocked = true;
+            stepMelody();
+          }
+          updateBtnLabel();
+        }).catch(() => updateBtnLabel());
+      }
+    });
+
+    // Generar destellos suaves dorados/blancos
+    const snowContainer = document.getElementById("snowflakes");
+    for (let i = 0; i < 30; i++) {
+      const flake = document.createElement("div");
+      flake.className = "snowflake";
+      flake.textContent = "✦";
+      flake.style.left = Math.random() * 100 + "vw";
+      flake.style.fontSize = (Math.random() * 9 + 7) + "px";
+      flake.style.opacity = Math.random() * 0.5 + 0.2;
+      flake.style.animationDuration = (Math.random() * 8 + 7) + "s";
+      flake.style.animationDelay = (Math.random() * 8) + "s";
+      snowContainer.appendChild(flake);
+    }
+
+    renderGrid();
+  </script>
+</body>
+</html>
